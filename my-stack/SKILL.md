@@ -9,9 +9,10 @@ The user works on macOS and Windows, and project checkouts live in different
 places per machine. Never assume a path: GitHub is the source of truth, and local
 checkouts are found by asking or by looking at the current repo's remotes.
 
-The user's repos share three pieces of tooling. Use them instead of writing CI,
-release scripts or task-runner recipes from scratch; a repo-local copy is only
-right when the shared piece genuinely cannot express the need, and then say so.
+New projects use these three shared tools instead of writing CI, release scripts
+or task-runner recipes from scratch. Older projects may predate the stack; do not
+migrate them unless asked. Use repo-local tooling when the shared pieces cannot
+express a project's needs, and explain why.
 
 ## 1. Reusable workflows: `p-arndt/.github` (public)
 
@@ -39,7 +40,7 @@ Rules:
 - Repo-specific jobs the shared workflow can't do (Postgres e2e, smoke tests, db drift, govulncheck, installers) stay as **local jobs** next to the reusable call. Never drop coverage.
 - `sveltekit-ci` takes the pnpm version from `packageManager` in package.json; it must exist.
 - A job that calls a reusable workflow cannot declare `environment:`.
-- Changing the shared repo: work in a clone of p-arndt/.github, commit, tag `v1.x.y`, move `v1` (`git tag -f v1 && git push -f origin v1`). Callers pick it up without edits.
+- Changing the shared repo: work in a clone of p-arndt/.github and prepare a `v1.x.y` release. Moving and force-pushing `v1` affects all callers; obtain explicit approval before publishing or moving the tag.
 
 ## 2. just modules: `p-arndt/just-common` (public)
 
@@ -75,7 +76,12 @@ Rules:
 Repo `p-arndt/stamp`; install with its `install.sh` / `install.ps1`, update with
 `stamp self-update`. Check `stamp version` before relying on a feature.
 stamp owns the version files, the release commit (`release: v1.2.3`), the tag and
-the push. Never hand-edit VERSION / version fields / CHANGELOG.md.
+the push. Never hand-edit VERSION / version fields / CHANGELOG.md. A release pushes
+tags and can publish artifacts; obtain explicit approval before running it.
+
+Read the project release documentation and recipes first. Projects may add steps
+around stamp, such as building mobile apps, uploading to app stores or building
+Tauri artifacts; preserve those steps rather than replacing the project workflow.
 
 - Detects `VERSION`, `package.json#version`, `Cargo.toml` without config; `.stamp.yml` (`stamp init`) for anything else.
 - `stamp note <added|changed|fixed|…> "text"` records changelog entries; `stamp release <patch|minor|major|x.y.z>`; `--dry-run` shows plan and checks.
@@ -95,10 +101,7 @@ the push. Never hand-edit VERSION / version fields / CHANGELOG.md.
 - SvelteKit apps: see the `sveltekit-modular-monolith` skill; pnpm pinned via `packageManager`.
 - Agent docs: `AGENTS.md` holds the content, `CLAUDE.md` is just `@AGENTS.md`.
 
-## Pitfalls seen during migrations
+## Migration reference
 
-- The shared go-ci enforces gofmt: run `gofmt -l .` first; fix in a separate `style: gofmt` commit.
-- Tests or install scripts may grep `release.yml` for asset names (hop's `scripts/install_test.go`, shenv's updater). Keep asset names identical and point the tests at the caller inputs.
-- Dependabot often merged into `main` meanwhile: `git pull --ff-only` / rebase before pushing.
-- Manual `workflow_dispatch` pre-release buttons are gone; pre-releases go through `stamp prerelease`.
-- Before pushing a repo, check how far it is ahead of origin: unrelated unpushed work (orbit, shenv) is the user's call.
+For migration pitfalls and historical project-specific exceptions, see
+[references/migrations.md](references/migrations.md).
