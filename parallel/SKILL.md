@@ -1,55 +1,40 @@
 ---
 name: parallel
-description: 'Fan a task out across a handful of subagents in one shot, then synthesize their results. The lightweight alternative to a full Workflow: no script, no phases, no orchestration layer — just N independent agents launched together. Use for searches, reviews, or edits that split cleanly into parts.'
-argument-hint: '<task>'
+description: 'Fan a task out across subagents in one shot, then verify and merge their results yourself. Works for search, review and implementation. Use when the user runs /parallel or asks for subagents / parallel agents.'
+argument-hint: '[model] <task>'
 disable-model-invocation: true
 ---
 
 # parallel
 
-Split the task into independent parts, launch one subagent per part **in a single message**, then merge the results yourself. One fan-out, one synthesis, no script.
+Split the task, launch one worker per part **in a single message**, then merge and verify yourself. You are the lead: you split, brief, review and verify. Workers write the code.
 
 ```
-/parallel review the auth module for bugs, perf, and API design
-/parallel check every service dir for stale deps, one agent per service
+/parallel fix issues 1-4
+/parallel opus review auth, billing and sync
 ```
 
-## How many
+## Defaults
 
-One agent per real part — the split sets the count, not a quota. A ten-module repo gets ten agents. If the user names or implies a count, that wins.
+- **Model:** workers use the cheap, fast model of the current tool (Claude Code: haiku; Codex: its mini model). A model named in the args wins. State the model and the split in your first line.
+- **Count:** one worker per real part. Under 3 parts, do it yourself.
+- **Dependent parts** (B needs A's output): run them in waves, not all at once.
 
-Only floor: under 3 parts, do it inline. Spawning an agent to read a file you could read is pure overhead.
+## Briefing a worker
 
-If parts depend on each other, or the work needs loops, retries, or staged verification, use `Workflow` instead and say so in one line.
+A worker knows nothing of this conversation. Every prompt has:
 
-## The split
+1. Absolute paths and its slice: "You cover ONLY `src/api/`."
+2. Read-only or write. Writers get disjoint files; if that's impossible, give each its own worktree and merge the diffs yourself. Never touch the user's main checkout's branch.
+3. Do **not** run the full CI, lint or format; at most the one targeted test for its slice.
+4. Return shape: findings as `file:line — problem`, or for edits a list of changed files plus anything left undone. No preamble.
 
-Find the axis where parts genuinely do not overlap:
+## While they run
 
-- **By file or directory** — one agent per module. The most reliable split.
-- **By dimension** — one lens each over the same code: correctness, perf, security, API design. Each is blind to the others, which is the point.
-- **By candidate** — N attempts at the same task; you pick the best and graft in the good parts of the rest. For design and naming, not for edits.
+One status line when each worker finishes. A worker that fails or goes silent gets its slice re-run (or you do it), never reported as clean.
 
-Bad splits: parts that all read the same file, or one sequence chopped up. When you don't know the shape, scout with one `Grep`/`ls` and fan out over the real list — that scout also tells you the count.
+## Merge
 
-## The prompts
-
-Each subagent starts with **zero** of this conversation. Every prompt carries:
-
-1. **Absolute paths** — never "the auth file".
-2. **Its slice, and that it is a slice** — "You cover ONLY `src/api/`. Other agents cover the rest."
-3. **The return shape** — "each finding as `file:line — one-sentence problem`, no preamble. Your final text is the data, not a message to a person."
-4. **Read-only or write.**
-
-If agents write, assign disjoint paths. If they can't be disjoint, pass `isolation: "worktree"` and merge the diffs yourself — two agents on one file is a silent last-write-wins.
-
-## Synthesis
-
-Their results are input, not output. Never paste them back.
-
-- **Dedupe** — the same issue from three agents is one issue.
-- **Resolve** — when two disagree, check the code and say who was right. Don't make the user referee.
-- **Spot-check** — verify the load-bearing claims. A confident wrong answer looks exactly like a right one.
-- **Cover the gaps** — an agent that died returns `null`; re-run its slice. Silence reads as "clean" when it means "unchecked."
-
-Output one merged answer ordered by what matters most, not one section per agent. Lead with the count and split axis in one line.
+- Results are input, not output: dedupe, resolve conflicts by checking the code, spot-check the claims that matter.
+- Verify once at the end: the repo's check command (`just ci` if it exists), plus a screenshot for UI work.
+- Reply with one merged answer ordered by importance, not one section per worker.
