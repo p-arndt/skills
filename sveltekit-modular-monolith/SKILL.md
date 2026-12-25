@@ -1,6 +1,6 @@
 ---
 name: sveltekit-modular-monolith
-description: 'Architecture and design rules for a SvelteKit + Drizzle + Postgres + shadcn-svelte fullstack app built as a modular monolith. Manual use only: /sveltekit-modular-monolith when starting a new project, adding a module or screen, or deciding where code belongs. Asks about tenancy first, then applies backend, frontend, database/auth and testing/operations rules from the references.'
+description: 'Architecture and design rules for a SvelteKit + Drizzle + Postgres + shadcn-svelte fullstack app built as a modular monolith. Use when starting a SvelteKit fullstack project, or when adding a module or screen or deciding where code belongs in one built this way. Asks about tenancy first, then applies backend, frontend, database/auth and testing/operations rules from the references.'
 argument-hint: '[new | module <name> | screen <name> | review <path>]'
 ---
 
