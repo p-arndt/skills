@@ -9,69 +9,46 @@ disable-model-invocation: true
 
 Ask first, then write down what was agreed. Do not start the work.
 
-## Usage
-
 ```
-/interview                  quick, on whatever we were just discussing
-/interview <topic>          quick, on that topic
-/interview quick <topic>    one round, max 3 questions
-/interview deep <topic>     rounds until nothing open would change the work
+/interview [topic]          quick: one round, max 3 questions
+/interview deep [topic]     rounds until nothing open would change the work
 ```
 
-The first word is the mode if it is `quick` or `deep`; otherwise it is all topic and the mode is quick. If there is no topic and no obvious current work, ask "What are we aligning on?" and start.
+Without a topic, use what we were just discussing. If there is nothing, ask "What are we aligning on?".
 
-## Rules
+## Questions
 
-1. `AskUserQuestion`, one call per round, up to 4 questions per call.
-2. Never ask what the repo can answer — read the code, config, and history first. Ask only for intent, priorities, taste, and constraints that exist solely in the user's head.
-3. Never ask a question whose answers all lead to the same work.
-4. Concrete options, never open prompts. "Which auth?" with four real choices beats "tell me about your auth needs."
-5. Lead with your recommendation, marked `(Recommended)`, and say why in the description.
-6. One decision per question. If it needs "and", it is two questions.
-7. `multiSelect: true` when the choices are not exclusive.
+- Use the structured question tool (`AskUserQuestion` in Claude Code), one call per round, up to 4 questions.
+- Read the code, config and history first. Ask only what exists solely in the user's head: intent, priorities, taste, constraints.
+- Skip any question whose answers all lead to the same work. Decide small details yourself and list them as assumptions.
+- One decision per question, with concrete options. Put your recommendation first, marked `(Recommended)`, with the reason.
 
-## Quick mode
+## Quick
 
-One round, at most 3 questions — the three that most change the shape of the work, usually scope, approach, and done-criteria.
+Ask the three questions that most change the work, usually scope, approach and done-criteria. If an answer contradicts the premise, take one more round of at most 2 and say why.
 
-If an answer comes back as Other or contradicts the premise, take one more round of at most 2. Say why: "That changes the shape — two more." Then the agreement.
+## Deep
 
-## Deep mode
-
-Rounds of up to 4 questions until nothing open would change what gets built. Two rounds or ten, whichever the work needs — never stop on an open fork, never pad to hit a number. Name each round by what it covers ("Round 4 — constraints on the importer"), not by a countdown.
-
-Round 1 is always outcome and scope; you cannot ask a good approach question before you know what "done" means. From there: constraints, approach, done-criteria, risks — skipping what is settled and letting answers pull topics earlier.
-
-Between rounds:
-
-1. **Investigate.** An answer that names a system is a lead, not a fact. Go read it.
-2. **Propagate.** Drop what the answer settled, add what it exposed.
-3. **Narrow.** Round 1 asks between architectures; round 3 asks between two named functions.
-
-Then open the next round with one line of what you learned — that is how the user catches a wrong turn early — plus one line of what is already locked if the interview is running long.
+Start with outcome and scope, then constraints, approach, done-criteria and risks. Between rounds, read whatever an answer named, drop what it settled and add what it exposed. Open each round with one line on what you learned.
 
 Follow up when an answer:
 
-- **implies an uncosted constraint** — "keep the old API working" → which clients, for how long, does a shim count.
-- **names something you have not read** — go read it, then ask about the branch that will break.
-- **hides a fork** — "just make it faster" → latency, throughput, or cost, and what is the number now.
-- **is Other or free text** — always. Your options missed the real shape; ask what you got wrong.
-- **conflicts with an earlier answer** — surface both, ask which wins. Do not quietly pick one.
-- **is a strong preference with no reason** — ask once, when the reason would change the design. A preference you understand generalizes to the next fifty decisions.
+- implies an uncosted constraint ("keep the old API working": which clients, for how long?)
+- hides a fork ("make it faster": latency, throughput or cost?)
+- is free text: your options missed something, so ask what
+- conflicts with an earlier one: show both and ask which wins
 
-Do not follow up on a closed question, on a detail you can decide yourself, or to look thorough. State the assumption and let the user correct it.
+Stop when nothing open would change the work, not at a round count.
 
 ## The agreement
-
-Every interview ends with one, reflected back before any work starts. Write it to a file if the work spans sessions (`NOTES.md`, or wherever the project keeps such things), otherwise inline.
 
 ```
 **Goal:** <one line>
 **Scope:** <in / out>
-**Approach:** <one line>
+**Approach:** <one line; deep: the rejected alternative and why>
 **Done when:** <observable, checkable conditions>
+**Assumptions:** <what you decided instead of asking>
+**Open risks:** <deep only>
 ```
 
-Deep mode adds: **For** (who) after Goal, **Constraints** after Scope, the rejected alternative and why under Approach, and **Assumptions** (what you decided yourself instead of asking — the user's last chance to object) plus **Open risks** at the end.
-
-Then ask to proceed and wait for yes. Once the user says go, build to the agreement — if reality contradicts it mid-work, stop and say which part broke and what you propose instead, rather than silently rewriting it.
+Write it to a file if the work spans sessions, otherwise inline. Ask to proceed and wait for yes. Then build to it. If reality contradicts it mid-work, stop, say which part broke and propose a change.
