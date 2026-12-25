@@ -30,7 +30,7 @@ below is rejected.
 | `Shell` | `"bash"` | Never the user's shell — their prompt, aliases and theme would leak in. |
 | `FontSize` | `15` | |
 | `FontFamily` | — | Leave default; a missing font silently falls back and shifts layout. |
-| `Width` / `Height` | `1500x800` TUI · `1200x900` CLI | Pixels, not cells. |
+| `Width` / `Height` | `1500x800` TUI · `1400x640` CLI | Pixels, not cells. |
 | `Padding` | `26` | |
 | `Margin` / `MarginFill` | `18` / `"#1a1420"` | `Margin` does nothing unless `MarginFill` is set. |
 | `BorderRadius` | `10` | |
