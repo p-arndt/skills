@@ -1,62 +1,59 @@
-# Node
+# Node (pnpm, SvelteKit)
 
 Final stage is `gcr.io/distroless/nodejs24-debian13:nonroot`. Its `ENTRYPOINT` is already
-`["/nodejs/bin/node"]`, so `CMD` is *just the script path* — `CMD ["server.js"]`, not
-`CMD ["node", "server.js"]`.
+`/nodejs/bin/node`, so `CMD` is only the script path. Node 24 is LTS and the default.
 
-Node 24 is Active LTS (24.19.0 as of August 2026) and the right default. Node 26 is the Current
-line and `nodejs26-debian13` exists, but Current is not what you deploy. Note the **debian13**
-suffix — distroless publishes its language images on Debian 13 now, and there is no
-`nodejs24-debian12`. Confirm before relying on any tag here:
-`docker manifest inspect gcr.io/distroless/nodejs24-debian13:nonroot`.
+The recipe is for SvelteKit with `adapter-node`. It needs `packageManager` in package.json.
 
 ```dockerfile
 # syntax=docker/dockerfile:1
 
-FROM node:24-trixie-slim AS deps
+FROM node:24-trixie-slim AS base
+# PNPM_HOME also decides the store location (/pnpm/store) that the installs mount.
+ENV CI=true PNPM_HOME=/pnpm
+RUN corepack enable
 WORKDIR /app
-COPY package.json package-lock.json ./
-# npm ci obeys the lockfile exactly and fails if it drifted from package.json.
-RUN --mount=type=cache,target=/root/.npm \
-    npm ci
+# The glob covers pnpm-lock.yaml and, if the repo has one, pnpm-workspace.yaml.
+COPY package.json pnpm-*.yaml ./
+# Installs exactly the pnpm version from `packageManager`.
+RUN corepack install
 
-# Production dependencies as their own stage. `npm ci` wipes node_modules before installing,
-# so re-running it with --omit=dev inside the build stage would discard what was just copied
-# in; a separate stage keeps both installs cached and lets them run concurrently.
-FROM node:24-trixie-slim AS prod-deps
-WORKDIR /app
-COPY package.json package-lock.json ./
-RUN --mount=type=cache,target=/root/.npm \
-    npm ci --omit=dev
-
-FROM node:24-trixie-slim AS build
-WORKDIR /app
-COPY --from=deps /app/node_modules ./node_modules
+FROM base AS build
+RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
+    pnpm install --frozen-lockfile
 COPY . .
-RUN npm run build
+RUN pnpm build
+
+# From base, not build: a clean node_modules without dev dependencies.
+FROM base AS prod-deps
+RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
+    pnpm install --frozen-lockfile --prod --ignore-scripts
 
 FROM gcr.io/distroless/nodejs24-debian13:nonroot
 WORKDIR /app
-ENV NODE_ENV=production
+ENV NODE_ENV=production HOST=0.0.0.0 PORT=3000
+# "type": "module" tells Node that build/*.js are ES modules.
+COPY package.json ./
 COPY --from=prod-deps /app/node_modules ./node_modules
-COPY --from=build /app/dist ./dist
-COPY --from=build /app/package.json ./
+COPY --from=build /app/build ./build
+USER 65532:65532
 EXPOSE 3000
-CMD ["dist/server.js"]
+CMD ["build/index.js"]
 ```
 
 ## Notes
 
-- **No npm, no shell** in the final image. Anything in `scripts` (`npm start`, `prestart`
-  migrations) will not run — call the entry file directly and run migrations as a separate job.
-- **Native modules** compiled in the builder must match the runtime's glibc and Node ABI. Build on
-  `node:24-trixie-slim` for `nodejs24-debian13` and they line up; mixing Alpine/musl builders
-  with Debian runtimes does not.
-- **pnpm/yarn**: same shape. `pnpm install --frozen-lockfile` with
-  `--mount=type=cache,target=/pnpm/store`, then `pnpm deploy --prod /out` to get a flat,
-  dev-free `node_modules` worth copying.
-- **Next.js**: use `output: "standalone"` and copy `.next/standalone` + `.next/static` + `public`.
-  Entry is `CMD ["server.js"]` from the standalone root.
-- **Private registries**: `RUN --mount=type=secret,id=npmrc,target=/root/.npmrc npm ci`. Never
-  `COPY .npmrc`.
-- `ENV NODE_ENV=production` matters for framework behavior, not just for `npm install`.
+- **Copy `.npmrc` with the manifests** if the repo has one, but never one with a token. For private
+  registries use `--mount=type=secret,id=npmrc,target=/root/.npmrc`.
+- **What goes in `dependencies`:** adapter-node bundles devDependencies into `build/`. Only packages with
+  native parts, wasm or dynamic imports have to be real `dependencies`.
+- **Build fails on missing env:** SvelteKit imports server modules during the build. Set placeholders on
+  that one line (`RUN POSTGRES_HOST=build … pnpm build`), never with `ENV` in the final stage.
+- **Migrations:** no shell and no pnpm at runtime. Bundle the migration script into `build/`, copy
+  `drizzle/` into the final stage and run the same image with `build/migrate.js` as its command.
+- **Uploads:** adapter-node rejects bodies over 512 KB. Raise `BODY_SIZE_LIMIT` if the app takes files.
+- **Native modules** must match the runtime's glibc and CPU. Build on `trixie-slim`, not Alpine, and
+  don't pin `prod-deps` to `$BUILDPLATFORM`. `--ignore-scripts` skips install-time compiles, so drop it
+  for a package that needs one.
+- **Plain Node services:** same stages. Copy the build output (`dist/`) and point `CMD` at its entry.
+- **npm repos:** `npm ci` and `npm ci --omit=dev` with a cache mount on `/root/.npm`.
