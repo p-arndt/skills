@@ -1,6 +1,6 @@
 ---
 name: release
-description: 'Cut a release in one of p-arndt''s repos: preflight, changelog notes, stamp release, then watch the release CI. Use when the user says "release", "neues release", "release 0.3.0", "patch/minor release", "ship it", or runs /release. Running /release is the approval to tag and push.'
+description: 'Cut a release in one of p-arndt''s repos: preflight, changelog notes, stamp release, then watch the release CI. Use when the user says "release", "neues release", "release 0.3.0", "patch/minor release", "ship it", or invokes this skill. An explicit request to release is the approval to tag and push.'
 argument-hint: '[patch|minor|major|x.y.z] [publish]'
 ---
 

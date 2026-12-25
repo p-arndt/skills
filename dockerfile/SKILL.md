@@ -8,10 +8,8 @@ argument-hint: '[path] [--fix]'
 
 The final stage holds the artifact, its runtime and nothing else.
 
-```
-/dockerfile [path]     write one for that repo, default the current one
-/dockerfile --fix      audit an existing Dockerfile and rewrite it
-```
+Arguments: `[path]` is the repo, default the current one. `--fix` audits an existing Dockerfile and
+rewrites it.
 
 ## Pick the base
 

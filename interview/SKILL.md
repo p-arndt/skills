@@ -1,6 +1,6 @@
 ---
 name: interview
-description: 'Interview the user with structured questions before starting work, so both sides agree on scope, constraints, and done-criteria. Two modes: /interview quick (one sharp round) and /interview deep (rounds that build on each answer until nothing is left that changes the work). Defaults to quick.'
+description: 'Interview the user with structured questions before starting work, so both sides agree on scope, constraints, and done-criteria. Two modes: quick (one sharp round) and deep (rounds that build on each answer until nothing is left that changes the work). Defaults to quick.'
 argument-hint: '[quick|deep] [topic]'
 disable-model-invocation: true
 ---
@@ -9,16 +9,16 @@ disable-model-invocation: true
 
 Ask first, then write down what was agreed. Do not start the work.
 
-```
-/interview [topic]          quick: one round, max 3 questions
-/interview deep [topic]     rounds until nothing open would change the work
-```
+Arguments: `[quick|deep] [topic]`.
+
+- `quick` (default): one round, max 3 questions
+- `deep`: rounds until nothing open would change the work
 
 Without a topic, use what we were just discussing. If there is nothing, ask "What are we aligning on?".
 
 ## Questions
 
-- Use the structured question tool (`AskUserQuestion` in Claude Code), one call per round, up to 4 questions.
+- Up to 4 questions per round. Use your structured question tool if you have one. Otherwise ask in chat with numbered questions and lettered options, so the user can answer "1a 2c", and wait for the reply.
 - Read the code, config and history first. Ask only what exists solely in the user's head: intent, priorities, taste, constraints.
 - Skip any question whose answers all lead to the same work. Decide small details yourself and list them as assumptions.
 - One decision per question, with concrete options. Put your recommendation first, marked `(Recommended)`, with the reason.

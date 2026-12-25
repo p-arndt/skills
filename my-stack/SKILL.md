@@ -75,7 +75,7 @@ Repo `p-arndt/stamp`; install with its `install.sh` / `install.ps1`, update with
 stamp owns the version files, the release commit (`release: v1.2.3`), the tag and
 the push. Never hand-edit VERSION / version fields / CHANGELOG.md. A release pushes
 tags and can publish artifacts; obtain explicit approval before running it
-(running `/release` is that approval).
+(an explicit request to release, e.g. by invoking the `release` skill, is that approval).
 
 Read the project release documentation and recipes first. Projects may add steps
 around stamp, such as building mobile apps, uploading to app stores or building
@@ -95,6 +95,6 @@ Tauri artifacts; preserve those steps rather than replacing the project workflow
 - Compose: `compose.yaml` (+ `compose.prod.yaml`), `postgres:18`, dev IdP/mail/S3 via `ghcr.io/p-arndt/minisuite`.
 - Database env is always `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` (the postgres image's names), never `DATABASE_URL`; the app builds the URL itself.
 - SvelteKit apps: see the `sveltekit-modular-monolith` skill; pnpm pinned via `packageManager`.
-- Agent docs: new repos get an `AGENTS.md` and no `CLAUDE.md`. Leave existing `CLAUDE.md` files alone.
+- Agent docs: new repos get one `AGENTS.md` and no tool-specific copies such as `CLAUDE.md`. Leave existing ones alone.
 
 Migrating an older repo: read [references/migrations.md](references/migrations.md) first.

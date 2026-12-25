@@ -1,6 +1,6 @@
 ---
 name: commit
-description: 'Commit the changes this session made, and nothing else: the files you created, edited, or deleted. Split them into logical Conventional Commits on the current branch, with no questions, no new branches, and no push unless asked. Use whenever the user says "commit", "commit your changes", "commit this", "commit das", "committe", "mach einen commit", or runs /commit (optionally /commit push).'
+description: 'Commit the changes this session made, and nothing else: the files you created, edited, or deleted. Split them into logical Conventional Commits on the current branch, with no questions, no new branches, and no push unless asked. Use whenever the user says "commit", "commit your changes", "commit this", "commit das", "committe", "mach einen commit", or invokes this skill (optionally with `push`).'
 argument-hint: '[push]'
 ---
 
@@ -8,10 +8,7 @@ argument-hint: '[push]'
 
 Commit **your own** changes on the **current branch**. No questions, no options, no summary afterward.
 
-```
-/commit          commit this session's changes
-/commit push     same, then push the current branch
-```
+Arguments: none commits this session's changes; `push` also pushes the current branch.
 
 ## Rules
 

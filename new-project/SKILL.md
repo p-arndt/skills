@@ -1,6 +1,6 @@
 ---
 name: new-project
-description: 'Scaffold a new repo the way all of p-arndt''s projects are set up: shared just modules, stamp versioning, reusable CI/release callers from p-arndt/.github, .gitignore, .editorconfig, README, AGENTS.md. Stacks: go-cli, rust, sveltekit, android (KMP/Compose). Use when the user says "neues Projekt", "new project", "leg ein Repo an", "scaffold", or runs /new-project.'
+description: 'Scaffold a new repo the way all of p-arndt''s projects are set up: shared just modules, stamp versioning, reusable CI/release callers from p-arndt/.github, .gitignore, .editorconfig, README, AGENTS.md. Stacks: go-cli, rust, sveltekit, android (KMP/Compose). Use when the user says "neues Projekt", "new project", "leg ein Repo an", "scaffold", or invokes this skill.'
 argument-hint: '<name> <go-cli|rust|sveltekit|android> [public|private]'
 ---
 
@@ -10,11 +10,7 @@ Create a new repo that already follows the shared setup, so it never needs a
 migration later. Load the `my-stack` skill first: it describes the workflows,
 just modules and stamp this scaffold wires together.
 
-```
-/new-project ping go-cli            Go CLI in ./ping
-/new-project recipes sveltekit      SvelteKit app with image release
-/new-project netscan rust public
-```
+Arguments: `<name> <stack> [public|private]`, e.g. `ping go-cli` or `netscan rust public`.
 
 Missing name or stack: ask once, in one question. Everything else has a default:
 visibility `private`, description empty, version `0.1.0`.
@@ -56,9 +52,9 @@ visibility `private`, description empty, version `0.1.0`.
    - `.gitignore` for the stack (binaries, `dist/`, `build/`, `target/`, `node_modules/`, `.env`, `*.jks`, `*.keystore`, `.DS_Store`).
    - `.editorconfig`: utf-8, lf, final newline, trim whitespace; tabs for Go, Svelte/TS (matches prettier `useTabs`), justfiles; 4 spaces for Rust and Kotlin.
    - `README.md`: `# <name>`, one-line claim, then `## Install`, `## Quick start`, `## Development` (`just` lists recipes, `just ci` runs checks, `just release` cuts a release), `## License`.
-   - `AGENTS.md`: what the project is (one paragraph), layout, `just ci` as the check command, `just release` owns versions. No `CLAUDE.md`. Don't repeat the user's global rules.
+   - `AGENTS.md`: what the project is (one paragraph), layout, `just ci` as the check command, `just release` owns versions. No tool-specific copies such as `CLAUDE.md`. Don't repeat the user's global rules.
 8. **Verify.** Bare `just --dry-run` must print `just --list`. `just ci` must pass. `stamp release patch --dry-run` must show a sane plan (it will fail "working tree clean" before the first commit; that one is expected).
-9. **Git.** `git init -b main`, then commit with the `/commit` skill (`chore: scaffold <name>`). Never set git identity.
+9. **Git.** `git init -b main`, then commit following the `commit` skill (`chore: scaffold <name>`). Never set git identity.
 10. **GitHub** only if the user asked for it or passed `public`/`private` explicitly: `gh repo create p-arndt/<name> --<visibility> --source=. --push`. Otherwise say it is local only.
 
 ## Output

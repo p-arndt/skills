@@ -10,11 +10,11 @@ disable-model-invocation: true
 Tell one story that proves the README's opening pitch, not a feature tour. References to copy from:
 `demo/hop.tape` in the hop repo (TUI) and `demo/stamp.tape` in stamp (CLI).
 
-```
-/demo [path]           that repo, default the current one
-/demo --stills         also capture assets/screens/*.png at each beat
-/demo --rerecord       tape exists: rebuild fixtures and re-run it
-```
+Arguments:
+
+- `[path]`: the repo, default the current one
+- `--stills`: also capture `assets/screens/*.png` at each beat
+- `--rerecord`: the tape exists, so rebuild the fixtures and re-run it
 
 ## Never record real data
 

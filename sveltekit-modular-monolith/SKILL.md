@@ -12,17 +12,17 @@ ones that were expensive to retrofit, so they are decided up front.
 
 ## Usage
 
-```
-/sveltekit-modular-monolith                 apply the rules to whatever is being built now
-/sveltekit-modular-monolith new             scaffold a fresh project skeleton
-/sveltekit-modular-monolith module <name>   add a server module with its five files
-/sveltekit-modular-monolith screen <name>   add a route with load, action and page
-/sveltekit-modular-monolith review <path>   check existing code against the rules
-```
+| Argument | Does |
+| --- | --- |
+| none | apply the rules to whatever is being built now |
+| `new` | scaffold a fresh project skeleton |
+| `module <name>` | add a server module with its five files |
+| `screen <name>` | add a route with load, action and page |
+| `review <path>` | check existing code against the rules |
 
 ## Step 1 — ask about tenancy (always, before anything else)
 
-Use `AskUserQuestion`, one question, single select, unless the project already documents its
+Ask one question with these options and wait for the answer, unless the project already documents its
 choice (look for `tenant_id` in migrations or an ADR in `docs/`). Options:
 
 1. **Multi-tenant with Row Level Security (Recommended for SaaS)** — every business table

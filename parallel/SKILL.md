@@ -1,23 +1,21 @@
 ---
 name: parallel
-description: 'Fan a task out across subagents in one shot, then verify and merge their results yourself. Works for search, review and implementation. Use when the user runs /parallel or asks for subagents / parallel agents.'
+description: 'Fan a task out across subagents in one shot, then verify and merge their results yourself. Works for search, review and implementation. Use when the user invokes this skill or asks for subagents / parallel agents.'
 argument-hint: '[model] <task>'
 disable-model-invocation: true
 ---
 
 # parallel
 
-Split the task, launch one worker per part **in a single message**, then merge and verify yourself. You are the lead: you split, brief, review and verify. Workers write the code.
+Split the task, launch one worker (subagent) per part **all at once**, then merge and verify yourself. You are the lead: you split, brief, review and verify. Workers write the code.
 
-```
-/parallel fix issues 1-4
-/parallel opus review auth, billing and sync
-```
+Arguments: `[model] <task>`, e.g. `fix issues 1-4` or `<model> review auth, billing and sync`.
 
 ## Defaults
 
-- **Model:** workers use the cheap, fast model of the current tool (Claude Code: haiku; Codex: its mini model). A model named in the args wins. State the model and the split in your first line.
+- **Model:** workers use the cheapest fast model your tool offers for subagents, or its default if you can't choose. A model named in the args wins. State the model and the split in your first line.
 - **Count:** one worker per real part. Under 3 parts, do it yourself.
+- **No subagents available:** say so in one line and do the parts yourself, one after another.
 - **Dependent parts** (B needs A's output): run them in waves, not all at once.
 
 ## Briefing a worker
