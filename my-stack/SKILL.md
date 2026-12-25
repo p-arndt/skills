@@ -5,9 +5,8 @@ description: 'Reference for p-arndt''s shared project tooling: the reusable GitH
 
 # my-stack
 
-The user works on macOS and Windows, and project checkouts live in different
-places per machine. Never assume a path: GitHub is the source of truth, and local
-checkouts are found by asking or by looking at the current repo's remotes.
+The user works on macOS and Windows with checkouts in different places. Never
+assume a path: GitHub is the source of truth.
 
 New projects use these three shared tools instead of writing CI, release scripts
 or task-runner recipes from scratch. Older projects may predate the stack; do not
@@ -18,9 +17,7 @@ express a project's needs, and explain why.
 
 Callers pin `@v1` (a moving tag; releases are `v1.x.y`). Every third-party action
 inside is SHA-pinned. Read a workflow without a checkout:
-`gh api repos/p-arndt/.github/contents/.github/workflows/<file> --jq .content | base64 -d`
-(PowerShell: pipe through `[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String(...))`)
-or `gh repo clone p-arndt/.github` into a temp dir.
+`gh api -H "Accept: application/vnd.github.raw" repos/p-arndt/.github/contents/.github/workflows/<file>`.
 
 | Workflow | For | Key inputs |
 |---|---|---|
@@ -77,7 +74,8 @@ Repo `p-arndt/stamp`; install with its `install.sh` / `install.ps1`, update with
 `stamp self-update`. Check `stamp version` before relying on a feature.
 stamp owns the version files, the release commit (`release: v1.2.3`), the tag and
 the push. Never hand-edit VERSION / version fields / CHANGELOG.md. A release pushes
-tags and can publish artifacts; obtain explicit approval before running it.
+tags and can publish artifacts; obtain explicit approval before running it
+(running `/release` is that approval).
 
 Read the project release documentation and recipes first. Projects may add steps
 around stamp, such as building mobile apps, uploading to app stores or building
@@ -91,17 +89,12 @@ Tauri artifacts; preserve those steps rather than replacing the project workflow
 
 ## Conventions
 
-- Code, comments, commits in English; user-facing copy may be German.
-- Conventional Commits, lowercase imperative subject.
 - Go module path `github.com/p-arndt/<repo>`; build info via ldflags into `internal/buildinfo` (Version, Commit, Date).
 - Self-updating Go CLIs use `github.com/p-arndt/selfupdate` (command `self-update`). shenv still has its own updater.
 - Images: CI tag releases publish `ghcr.io/p-arndt/<repo>`; manual `just push` goes to `reg.allthing.eu/<repo>`. Base: scratch (Go/Rust static) or `gcr.io/distroless/*:nonroot`; see the `dockerfile` skill.
 - Compose: `compose.yaml` (+ `compose.prod.yaml`), `postgres:18`, dev IdP/mail/S3 via `ghcr.io/p-arndt/minisuite`.
 - Database env is always `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` (the postgres image's names), never `DATABASE_URL`; the app builds the URL itself.
 - SvelteKit apps: see the `sveltekit-modular-monolith` skill; pnpm pinned via `packageManager`.
-- Agent docs: `AGENTS.md` holds the content, `CLAUDE.md` is just `@AGENTS.md`.
+- Agent docs: new repos get an `AGENTS.md` and no `CLAUDE.md`. Leave existing `CLAUDE.md` files alone.
 
-## Migration reference
-
-For migration pitfalls and historical project-specific exceptions, see
-[references/migrations.md](references/migrations.md).
+Migrating an older repo: read [references/migrations.md](references/migrations.md) first.
